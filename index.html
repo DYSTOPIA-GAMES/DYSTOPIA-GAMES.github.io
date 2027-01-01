@@ -40,31 +40,73 @@
   h1,h2,h3,.display{font-family:"Oswald","Arial Narrow",sans-serif; letter-spacing:.02em; line-height:1.15}
   .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 
+  :root{--topbar-h:57px; --sidebar-w:248px}
   header.topbar{
-    position:sticky; top:0; z-index:40;
+    position:fixed; top:0; left:0; right:0; height:var(--topbar-h); z-index:40;
     background:rgba(11,11,13,.92); backdrop-filter:blur(8px);
     border-bottom:1px solid var(--border);
   }
   .topbar-in{
-    max-width:1240px; margin:0 auto; padding:8px 16px;
-    display:flex; align-items:center; gap:12px; position:relative;
+    height:100%; padding:0 16px;
+    display:flex; align-items:center; gap:12px;
+  }
+  #menuButton{
+    display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+    cursor:pointer; background:var(--surface); color:var(--bone);
+    border:1px solid var(--border); border-radius:8px;
+    width:40px; height:38px; font-size:18px; line-height:1;
+  }
+  #menuButton:hover{background:#232329; border-color:var(--ash)}
+  #menuButton:focus-visible, nav.categories a:focus-visible{
+    outline:2px solid var(--orange); outline-offset:2px;
   }
   .brand{display:flex; align-items:center; gap:9px; color:var(--bone); white-space:nowrap; min-height:36px}
   .brand:hover{text-decoration:none}
   .brand .sym{color:var(--orange); font-size:24px; line-height:1}
   .brand .name{font-family:"Oswald",sans-serif; font-weight:700; font-size:19px; letter-spacing:.06em}
-  nav.main{margin-left:auto; display:flex; align-items:center; gap:2px}
-  nav.main a{
-    color:var(--bone); font-weight:600; font-size:15px;
-    padding:8px 12px; border-radius:8px; min-height:36px;
-    display:inline-flex; align-items:center;
+
+  /* Categories: always on the left */
+  .sidebar{
+    position:fixed; left:0; top:var(--topbar-h); bottom:0; width:var(--sidebar-w);
+    z-index:39; overflow-y:auto;
+    background:rgba(13,13,16,.96); backdrop-filter:blur(10px);
+    border-right:1px solid var(--border);
+    padding:24px 14px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transition:transform .28s ease;
   }
-  nav.main a:hover{background:#232329; text-decoration:none}
-  nav.main a.ext{color:var(--amber)}
-  #menuButton{
-    display:none; margin-left:auto; cursor:pointer;
-    background:var(--surface); color:var(--bone); border:1px solid var(--border);
-    border-radius:8px; width:40px; height:38px; font-size:18px; line-height:1;
+  .side-title{
+    font-family:"Oswald",sans-serif; font-weight:600; font-size:20px;
+    letter-spacing:.03em; margin:0 12px 14px;
+  }
+  nav.categories{display:flex; flex-direction:column; gap:4px}
+  nav.categories a{
+    position:relative; display:flex; align-items:center; min-height:44px;
+    color:var(--bone); font-weight:600; font-size:16px;
+    padding:11px 12px 11px 34px; border-radius:8px;
+  }
+  nav.categories a::before{
+    content:"☢"; position:absolute; left:12px;
+    color:var(--orange); font-size:12px; line-height:1;
+  }
+  nav.categories a:hover{background:#232329; text-decoration:none}
+  nav.categories a.ext{color:var(--amber)}
+  .scrim{
+    position:fixed; inset:var(--topbar-h) 0 0 0; z-index:38;
+    background:rgba(0,0,0,.55); opacity:0; pointer-events:none;
+    transition:opacity .28s ease;
+  }
+  .page{padding-top:var(--topbar-h); transition:margin-left .28s ease}
+  #top,#engine,#editor{scroll-margin-top:76px}
+  @media (min-width:1024px){
+    .page{margin-left:var(--sidebar-w)}
+    body.nav-collapsed .page{margin-left:0}
+    body.nav-collapsed .sidebar{transform:translateX(-105%)}
+  }
+  @media (max-width:1023.98px){
+    .sidebar{width:min(300px,86vw); transform:translateX(-105%); box-shadow:24px 0 48px rgba(0,0,0,.45)}
+    body.nav-open .sidebar{transform:none}
+    body.nav-open .scrim{opacity:1; pointer-events:auto}
+    body.nav-open{overflow:hidden}
   }
 
   .wrap{max-width:1240px; margin:0 auto; padding:22px 16px 56px}
@@ -145,21 +187,17 @@
 
   @media (max-width:760px){
     .duo{grid-template-columns:1fr}
-    #menuButton{display:block}
-    nav.main{
-      display:none; position:absolute; top:100%; left:0; right:0;
-      flex-direction:column; align-items:stretch; gap:0;
-      background:rgba(11,11,13,.97); border-bottom:1px solid var(--border);
-      padding:8px 12px 14px;
-    }
-    nav.main.open{display:flex}
-    nav.main a{padding:11px 12px; font-size:16px}
     .hero{padding:52px 20px 24px}
     .panel{padding:22px 20px}
     footer nav{margin-left:0}
   }
+  @media (max-width:380px){
+    .topbar-in{padding:0 12px; gap:10px}
+    .brand .name{font-size:17px}
+  }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
+    .sidebar,.scrim,.page{transition:none}
   }
 </style>
 </head>
@@ -167,20 +205,26 @@
 
 <header class="topbar">
   <div class="topbar-in">
+    <button id="menuButton" aria-label="Close categories" aria-expanded="true" aria-controls="sidebar">☰</button>
     <a class="brand" href="#top" aria-label="DYSTOPIA GAMES — home">
       <span class="sym" aria-hidden="true">☢</span>
       <span class="name">DYSTOPIA GAMES</span>
     </a>
-    <button id="menuButton" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">☰</button>
-    <nav class="main" id="mainNav" aria-label="Main">
-      <a href="#wasteland">WASTELAND</a>
-      <a href="#engine">Engine</a>
-      <a href="#editor">Editor</a>
-      <a class="ext" href="https://dystopia-games.github.io/WASTELAND-Encyclopedia/" target="_blank" rel="noopener">Encyclopedia ↗</a>
-    </nav>
   </div>
 </header>
 
+<aside class="sidebar" id="sidebar">
+  <p class="side-title">Categories</p>
+  <nav class="categories" aria-label="Categories">
+    <a href="#wasteland">WASTELAND</a>
+    <a href="#engine">Engine</a>
+    <a href="#editor">Editor</a>
+    <a class="ext" href="https://dystopia-games.github.io/WASTELAND-Encyclopedia/" target="_blank" rel="noopener">Encyclopedia ↗</a>
+  </nav>
+</aside>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<div class="page">
 <div class="wrap" id="top">
 
   <div class="hero">
@@ -257,23 +301,53 @@
     <a href="https://dystopia-games.github.io/WASTELAND-Encyclopedia/" target="_blank" rel="noopener">Encyclopedia ↗</a>
   </nav>
 </footer>
+</div>
 
 <script>
   (function () {
     var btn = document.getElementById('menuButton');
-    var nav = document.getElementById('mainNav');
-    btn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
+    var sidebar = document.getElementById('sidebar');
+    var scrim = document.getElementById('scrim');
+    var desktop = window.matchMedia('(min-width: 1024px)');
+
+    function isOpen() {
+      return desktop.matches
+        ? !document.body.classList.contains('nav-collapsed')
+        : document.body.classList.contains('nav-open');
+    }
+    function sync() {
+      var open = isOpen();
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? '✕' : '☰';
+      btn.setAttribute('aria-label', open ? 'Close categories' : 'Open categories');
+      if ('inert' in sidebar) sidebar.inert = !open;
+    }
+    function close() {
+      if (desktop.matches) document.body.classList.add('nav-collapsed');
+      else document.body.classList.remove('nav-open');
+      sync();
+    }
+
+    btn.addEventListener('click', function () {
+      if (desktop.matches) document.body.classList.toggle('nav-collapsed');
+      else document.body.classList.toggle('nav-open');
+      sync();
     });
-    nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        nav.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.textContent = '☰';
+    scrim.addEventListener('click', function () {
+      close();
+      btn.focus();
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A' && !desktop.matches) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen()) {
+        close();
+        btn.focus();
       }
     });
+    if (desktop.addEventListener) desktop.addEventListener('change', sync);
+    else if (desktop.addListener) desktop.addListener(sync);
+    sync();
   })();
 </script>
 </body>
